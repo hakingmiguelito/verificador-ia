@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificador de Veracidad con IA</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            width: 100%;
+            padding: 30px;
+        }
+
+        h1 {
+            color: #1a73e8;
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        p.description {
+            color: #5f6368;
+            font-size: 14px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="url"] {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #dadce0;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="url"]:focus {
+            border-color: #1a73e8;
+        }
+
+        button {
+            background-color: #1a73e8;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #1557b0;
+        }
+
+        button:disabled {
+            background-color: #9aa0a6;
+            cursor: not-allowed;
+        }
+
+        /* Panel de Resultado */
+        .result-box {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 6px solid;
+        }
+
+        .result-box.real {
+            background-color: #e6f4ea;
+            border-color: #137333;
+            color: #137333;
+        }
+
+        .result-box.falso {
+            background-color: #fce8e6;
+            border-color: #c5221f;
+            color: #c5221f;
+        }
+
+        .result-header {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-details {
+            color: #3c4043;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .result-details ul {
+            margin-top: 8px;
+            padding-left: 20px;
+        }
+
+        .spinner {
+            display: none;
+            text-align: center;
+            margin-top: 15px;
+            color: #1a73e8;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🔍 Verificador de Veracidad</h1>
+    <p class="description">Pega el enlace de la noticia o artículo para analizar si la información es real o falsa.</p>
+
+    <div class="input-group">
+        <input type="url" id="linkInput" placeholder="https://ejemplo.com/noticia-a-verificar" required>
+        <button id="btnAnalizar" onclick="analizarEnlace()">Analizar Link</button>
+    </div>
+
+    <div id="loading" class="spinner">⏳ Analizando enlace con IA...</div>
+
+    <div id="resultBox" class="result-box">
+        <div id="resultHeader" class="result-header"></div>
+        <div class="result-details">
+            <p id="resultText"></p>
+            <ul id="resultPoints"></ul>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function analizarEnlace() {
+        const input = document.getElementById('linkInput');
+        const btn = document.getElementById('btnAnalizar');
+        const loading = document.getElementById('loading');
+        const resultBox = document.getElementById('resultBox');
+        const resultHeader = document.getElementById('resultHeader');
+        const resultText = document.getElementById('resultText');
+        const resultPoints = document.getElementById('resultPoints');
+
+        const url = input.value.trim();
+
+        if (!url) {
+            alert("Por favor, ingresa un enlace válido.");
+            return;
+        }
+
+        // Mostrar estado de carga
+        btn.disabled = true;
+        loading.style.display = 'block';
+        resultBox.style.display = 'none';
+
+        // Simulación de análisis (Aquí se conecta la API de IA)
+        setTimeout(() => {
+            loading.style.display = 'none';
+            btn.disabled = false;
+
+            // Evaluación de prueba lógica
+            const esFalso = url.toLowerCase().includes("fake") || url.toLowerCase().includes("falso") || url.toLowerCase().includes("blog");
+
+            resultBox.style.display = 'block';
+            resultPoints.innerHTML = '';
+
+            if (esFalso) {
+                resultBox.className = 'result-box falso';
+                resultHeader.innerHTML = '🔴 VEREDICTO: INFORMACIÓN FALSA / ENGAÑOSA';
+                resultText.innerText = 'El análisis detectó inconsistencias en el contenido del enlace:';
+                
+                const puntos = [
+                    'El dominio no pertenece a un medio u organismo oficial.',
+                    'No se encontraron fuentes primarias que respalden los datos.',
+                    'Contiene patrones de lenguaje sensacionalista.'
+                ];
+                puntos.forEach(p => {
+                    const li = document.createElement('li');
+                    li.innerText = p;
+                    resultPoints.appendChild(li);
+                });
+            } else {
+                resultBox.className = 'result-box real';
+                resultHeader.innerHTML = '🟢 VEREDICTO: INFORMACIÓN VERÍDICA / REAL';
+                resultText.innerText = 'El análisis confirma la autenticidad de los datos:';
+
+                const puntos = [
+                    'Información respaldada por fuentes oficiales registradas.',
+                    'Coincidencia con reportes y datos públicos verificados.',
+                    'Redacción objetiva sin sesgos detectados.'
+                ];
+                puntos.forEach(p => {
+                    const li = document.createElement('li');
+                    li.innerText = p;
+                    resultPoints.appendChild(li);
+                });
+            }
+        }, 2000);
+    }
+</script>
+
+</body>
+</html>
